@@ -29,6 +29,12 @@ repositories {
     mavenCentral()
 }
 
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -66,6 +72,9 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            if (providers.gradleProperty('gameTests').isPresent()) {
+                sourceSet(sourceSets.gameTest)
+            }
         }
     }
 }

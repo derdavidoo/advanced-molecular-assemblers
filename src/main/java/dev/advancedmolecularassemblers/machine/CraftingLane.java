@@ -5,10 +5,13 @@ import java.util.Objects;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.crafting.PatternDetailsHelper;
 import appeng.api.inventories.InternalInventory;
+import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.blockentity.crafting.IMolecularAssemblerSupportedPattern;
 import appeng.crafting.CraftingEvent;
+import appeng.crafting.pattern.AECraftingPattern;
 import appeng.menu.AutoCraftingMenu;
 import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.CombinedInternalInventory;
@@ -471,7 +474,7 @@ final class CraftingLane {
         }
         for (int slot = 0; slot < INPUT_SLOTS; slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
-            if (!stack.isEmpty() && (plan == null || !plan.isItemValid(slot, AEItemKey.of(stack), host.getLevel()))) {
+            if (isInvalidInput(slot, stack)) {
                 inventory.setItemDirect(OUTPUT_SLOT, stack);
                 inventory.setItemDirect(slot, ItemStack.EMPTY);
                 host.saveChanges();
@@ -482,12 +485,29 @@ final class CraftingLane {
 
     private boolean hasInvalidInputs() {
         for (int slot = 0; slot < INPUT_SLOTS; slot++) {
-            ItemStack stack = inventory.getStackInSlot(slot);
-            if (!stack.isEmpty() && (plan == null || !plan.isItemValid(slot, AEItemKey.of(stack), host.getLevel()))) {
+            if (isInvalidInput(slot, inventory.getStackInSlot(slot))) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean isInvalidInput(int slot, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (plan == null) {
+            return true;
+        }
+        // AE2 wraps substituted fluids in an ItemStack. Match the fluid and amount
+        // against the original grid slot, leaving the wrapper intact for assembly.
+        if (plan instanceof AECraftingPattern craftingPattern) {
+            var wrapped = GenericStack.unwrapItemStack(stack);
+            if (wrapped != null && wrapped.what() instanceof AEFluidKey) {
+                return !wrapped.equals(craftingPattern.getValidFluid(slot));
+            }
+        }
+        return !plan.isItemValid(slot, AEItemKey.of(stack), host.getLevel());
     }
 
     private void pushOut(ItemStack output) {
