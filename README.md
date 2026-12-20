@@ -56,9 +56,11 @@ On Linux or macOS:
 
 Release artifacts are written to `build/libs`. The build also produces a complete corresponding-source archive.
 
+Run the fluid crafting regression test with `bash gradlew -PgameTests runGameTestServer` (Windows: `gradlew.bat -PgameTests runGameTestServer`). The test fills both lanes and queues of a 2x assembler. Four direct water inputs and two water buckets should produce six mud blocks and return exactly two empty buckets. The test recipe is excluded from release JARs.
+
 ## Project status
 
-The project is currently at version **0.1.0**. Back up important worlds before testing prerelease builds and report reproducible problems through GitHub Issues.
+The project is currently at version **0.1.1**. Back up important worlds before testing prerelease builds and report reproducible problems through GitHub Issues.
 
 ## License
 
